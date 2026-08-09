@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Study Assistant — Flashcards, Quizzes, Pomodoro Timer, Notes & AI Chat" />
+  <title>StudyAI — AI Study Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+/* ============================================
+   THEMES
+   ============================================ */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #FFF8F0; --bg-secondary: #FFF1E6; --bg-tertiary: #FFE8D6;
+  --bg-card: rgba(255,255,255,0.75); --bg-card-hover: rgba(255,255,255,0.9);
+  --bg-sidebar: rgba(255,248,240,0.85); --bg-input: #FFFFFF;
+  --accent-primary: #F59E0B; --accent-secondary: #D97706; --accent-light: #FEF3C7;
+  --accent-gradient: linear-gradient(135deg,#F59E0B 0%,#EF4444 100%);
+  --accent-gradient-soft: linear-gradient(135deg,#FEF3C7 0%,#FECACA 100%);
+  --text-primary: #1F2937; --text-secondary: #4B5563; --text-tertiary: #9CA3AF;
+  --text-accent: #D97706; --text-inverse: #FFFFFF;
+  --color-success: #10B981; --color-success-bg: #D1FAE5;
+  --color-error: #EF4444; --color-error-bg: #FEE2E2;
+  --color-warning: #F59E0B; --color-warning-bg: #FEF3C7;
+  --color-info: #3B82F6; --color-info-bg: #DBEAFE;
+  --border-color: rgba(0,0,0,0.08); --border-color-strong: rgba(0,0,0,0.15);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.1); --shadow-glow: 0 0 20px rgba(245,158,11,0.15);
+  --glass-bg: rgba(255,255,255,0.6); --glass-border: rgba(255,255,255,0.4);
+  --timer-work: #EF4444; --timer-break: #10B981; --timer-long-break: #3B82F6;
+  --sidebar-width: 240px; --sidebar-collapsed: 68px;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #0F172A; --bg-secondary: #1E293B; --bg-tertiary: #334155;
+  --bg-card: rgba(30,41,59,0.75); --bg-card-hover: rgba(30,41,59,0.9);
+  --bg-sidebar: rgba(15,23,42,0.9); --bg-input: #1E293B;
+  --accent-primary: #FBBF24; --accent-secondary: #F59E0B; --accent-light: rgba(251,191,36,0.15);
+  --accent-gradient: linear-gradient(135deg,#FBBF24 0%,#F97316 100%);
+  --accent-gradient-soft: linear-gradient(135deg,rgba(251,191,36,0.2) 0%,rgba(249,115,22,0.2) 100%);
+  --text-primary: #F1F5F9; --text-secondary: #94A3B8; --text-tertiary: #64748B;
+  --text-accent: #FBBF24; --text-inverse: #0F172A;
+  --color-success: #34D399; --color-success-bg: rgba(52,211,153,0.15);
+  --color-error: #F87171; --color-error-bg: rgba(248,113,113,0.15);
+  --color-warning: #FBBF24; --color-warning-bg: rgba(251,191,36,0.15);
+  --color-info: #60A5FA; --color-info-bg: rgba(96,165,250,0.15);
+  --border-color: rgba(255,255,255,0.08); --border-color-strong: rgba(255,255,255,0.15);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.2); --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.4); --shadow-glow: 0 0 20px rgba(251,191,36,0.2);
+  --glass-bg: rgba(30,41,59,0.5); --glass-border: rgba(255,255,255,0.08);
+  --timer-work: #F87171; --timer-break: #34D399; --timer-long-break: #60A5FA;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;transition:background-color .3s ease,border-color .3s ease,color .15s ease}
+html{font-size:16px;scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg-primary);color:var(--text-primary);line-height:1.6;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Outfit','Inter',sans-serif;font-weight:700;line-height:1.2;letter-spacing:-.02em}
+h1{font-size:1.75rem}h2{font-size:1.4rem}h3{font-size:1.15rem}
+a{color:var(--accent-primary);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;font-size:.88rem}
+input,textarea,select{font-family:inherit;font-size:.92rem;border:1.5px solid var(--border-color);border-radius:10px;padding:.65rem 1rem;background:var(--bg-input);color:var(--text-primary);transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--accent-primary);box-shadow:0 0 0 3px rgba(245,158,11,.15);outline:none}
+textarea{resize:vertical;min-height:80px}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--text-tertiary);border-radius:3px}
+
+/* ============================================
+   LAYOUT
+   ============================================ */
+#app{display:flex;min-height:100vh}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-width);height:100vh;background:var(--bg-sidebar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-right:1px solid var(--border-color);display:flex;flex-direction:column;z-index:100;transition:width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+.sidebar.collapsed{width:var(--sidebar-collapsed)}
+.sidebar-brand{display:flex;align-items:center;gap:.7rem;padding:1.1rem 1rem;border-bottom:1px solid var(--border-color);white-space:nowrap}
+.brand-icon{width:36px;height:36px;border-radius:11px;background:var(--accent-gradient);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;box-shadow:var(--shadow-sm)}
+.brand-text{font-family:'Outfit',sans-serif;font-weight:700;font-size:1.05rem;color:var(--text-primary);transition:opacity .2s}
+.sidebar.collapsed .brand-text,.sidebar.collapsed .nav-label,.sidebar.collapsed .section-label{opacity:0;pointer-events:none}
+.sidebar-nav{flex:1;padding:.75rem .6rem;display:flex;flex-direction:column;gap:.2rem;overflow-y:auto}
+.section-label{padding:.4rem .75rem .15rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-tertiary);white-space:nowrap}
+.nav-item{display:flex;align-items:center;gap:.7rem;padding:.6rem .75rem;border-radius:10px;color:var(--text-secondary);font-weight:500;font-size:.85rem;cursor:pointer;transition:all .2s;white-space:nowrap;background:none;width:100%;text-align:left;position:relative}
+.nav-item:hover{background:var(--bg-tertiary);color:var(--text-primary)}
+.nav-item.active{background:var(--accent-light);color:var(--accent-primary);font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:55%;background:var(--accent-gradient);border-radius:0 3px 3px 0}
+.nav-icon{font-size:1.15rem;flex-shrink:0;width:22px;text-align:center}
+.sidebar-footer{padding:.75rem;border-top:1px solid var(--border-color);display:flex;justify-content:center}
+.sidebar-toggle{width:34px;height:34px;border-radius:9px;background:var(--bg-tertiary);display:flex;align-items:center;justify-content:center;font-size:.95rem;color:var(--text-secondary);cursor:pointer;border:none;transition:all .2s}
+.sidebar-toggle:hover{background:var(--accent-light);color:var(--accent-primary)}
+.main-content{flex:1;margin-left:var(--sidebar-width);display:flex;flex-direction:column;min-height:100vh;transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+.main-content.collapsed{margin-left:var(--sidebar-collapsed)}
+.header{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.75rem;background:var(--bg-sidebar);backdrop-filter:blur(12px);border-bottom:1px solid var(--border-color);position:sticky;top:0;z-index:50}
+.header-left h1{font-size:1.3rem}.header-subtitle{font-size:.8rem;color:var(--text-tertiary)}
+.header-right{display:flex;align-items:center;gap:.85rem}
+.streak-badge{display:flex;align-items:center;gap:.3rem;padding:.3rem .65rem;background:var(--accent-light);border-radius:20px;font-size:.78rem;font-weight:600;color:var(--accent-primary)}
+.streak-badge .flame{animation:flicker 1.5s ease-in-out infinite alternate}
+.page-content{flex:1;padding:1.75rem;max-width:1300px;width:100%;margin:0 auto;animation:fadeSlideUp .35s ease}
+
+/* ============================================
+   THEME TOGGLE
+   ============================================ */
+.theme-toggle{position:relative;width:52px;height:28px;border-radius:14px;background:var(--bg-tertiary);border:2px solid var(--border-color);cursor:pointer;padding:0;flex-shrink:0}
+.theme-toggle:hover{border-color:var(--accent-primary)}
+.toggle-thumb{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--accent-gradient);display:flex;align-items:center;justify-content:center;font-size:.7rem;transition:transform .35s cubic-bezier(.68,-.55,.27,1.55);box-shadow:var(--shadow-sm)}
+[data-theme="dark"] .toggle-thumb{transform:translateX(24px)}
+
+/* ============================================
+   BUTTONS & CARDS
+   ============================================ */
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.6rem 1.2rem;border-radius:10px;font-weight:600;font-size:.84rem;transition:all .2s;white-space:nowrap}
+.btn-primary{background:var(--accent-gradient);color:#fff;box-shadow:var(--shadow-sm)}
+.btn-primary:hover{box-shadow:var(--shadow-glow);transform:translateY(-1px)}
+.btn-secondary{background:var(--bg-tertiary);color:var(--text-primary)}
+.btn-secondary:hover{background:var(--accent-light);color:var(--text-accent)}
+.btn-ghost{background:transparent;color:var(--text-secondary)}
+.btn-ghost:hover{background:var(--bg-tertiary);color:var(--text-primary)}
+.btn-danger{background:var(--color-error);color:#fff}
+.btn-sm{padding:.35rem .75rem;font-size:.78rem;border-radius:8px}
+.btn-lg{padding:.8rem 1.6rem;font-size:.95rem;border-radius:12px}
+.badge{display:inline-flex;align-items:center;padding:.18rem .55rem;border-radius:20px;font-size:.72rem;font-weight:600}
+.badge-info{background:var(--color-info-bg);color:var(--color-info)}
+.badge-success{background:var(--color-success-bg);color:var(--color-success)}
+.badge-warning{background:var(--color-warning-bg);color:var(--color-warning)}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;padding:1.25rem;box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1.5rem;text-align:center;color:var(--text-tertiary)}
+.empty-state .empty-icon{font-size:2.5rem;margin-bottom:.75rem;opacity:.6}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:1000;animation:fadeIn .2s}
+.modal{background:var(--bg-card);border:1px solid var(--border-color);border-radius:18px;padding:1.75rem;max-width:480px;width:90%;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:scaleIn .25s}
+
+/* ============================================
+   DASHBOARD
+   ============================================ */
+.dashboard-welcome{padding:1.75rem;border-radius:18px;background:var(--accent-gradient-soft);border:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between;gap:1.25rem;margin-bottom:1.25rem}
+.welcome-text h2{font-size:1.5rem;margin-bottom:.25rem}.welcome-text p{color:var(--text-secondary);font-size:.9rem}
+.welcome-emoji{font-size:3rem;animation:bounce 2s ease infinite}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.85rem;margin-bottom:1.25rem}
+.stat-item{padding:1.1rem;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;align-items:center;gap:.85rem;transition:transform .2s,box-shadow .2s}
+.stat-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.stat-icon.cards{background:rgba(245,158,11,.12);color:#F59E0B}
+.stat-icon.quiz{background:rgba(139,92,246,.12);color:#8B5CF6}
+.stat-icon.time{background:rgba(16,185,129,.12);color:#10B981}
+.stat-icon.streak{background:rgba(239,68,68,.12);color:#EF4444}
+.stat-value{font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:800;line-height:1;background:var(--accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:.78rem;color:var(--text-secondary);margin-top:.1rem}
+.progress-card{padding:1.25rem;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;align-items:center;gap:1.75rem;margin-bottom:1.25rem}
+.progress-ring-container{position:relative;flex-shrink:0}
+.progress-ring{transform:rotate(-90deg)}
+.progress-ring-bg{fill:none;stroke:var(--bg-tertiary)}
+.progress-ring-fill{fill:none;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.progress-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.progress-ring-text .pct{font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:800;color:var(--text-primary)}
+.progress-ring-text .lbl{font-size:.65rem;color:var(--text-tertiary)}
+.actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.65rem;margin-top:.75rem}
+.action-card{padding:1rem;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;align-items:center;gap:.65rem;cursor:pointer;transition:all .2s;text-decoration:none;color:inherit}
+.action-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--accent-primary)}
+.action-icon{width:36px;height:36px;border-radius:9px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.action-text{font-weight:600;font-size:.84rem}.action-desc{font-size:.72rem;color:var(--text-tertiary)}
+
+/* ============================================
+   FLASHCARDS
+   ============================================ */
+.flashcards-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem}
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem}
+.deck-card{padding:1.1rem;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.deck-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3.5px;background:var(--accent-gradient);border-radius:14px 14px 0 0}
+.deck-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--accent-primary)}
+.deck-icon{font-size:1.8rem;margin-bottom:.35rem}.deck-name{font-weight:700;font-size:1rem;margin-bottom:.15rem}
+.deck-count{font-size:.78rem;color:var(--text-tertiary)}
+.deck-due{display:inline-flex;align-items:center;gap:.2rem;margin-top:.4rem;padding:.15rem .45rem;background:var(--color-warning-bg);color:var(--color-warning);border-radius:7px;font-size:.72rem;font-weight:600}
+.deck-actions{position:absolute;top:.75rem;right:.75rem;display:flex;gap:.2rem;opacity:0;transition:opacity .2s}
+.deck-card:hover .deck-actions{opacity:1}
+.deck-action-btn{width:26px;height:26px;border-radius:7px;background:var(--bg-tertiary);border:none;display:flex;align-items:center;justify-content:center;font-size:.8rem;cursor:pointer;color:var(--text-secondary)}
+.deck-action-btn:hover{background:var(--color-error-bg);color:var(--color-error)}
+.add-deck-card{padding:1.1rem;border-radius:14px;background:var(--bg-card);border:2px dashed var(--border-color);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;min-height:130px;color:var(--text-tertiary);transition:all .2s}
+.add-deck-card:hover{border-color:var(--accent-primary);color:var(--accent-primary);background:var(--accent-light)}
+.study-view{display:flex;flex-direction:column;align-items:center;gap:1.25rem;padding:.75rem}
+.study-progress{width:100%;max-width:550px;height:5px;background:var(--bg-tertiary);border-radius:3px;overflow:hidden}
+.study-progress-fill{height:100%;background:var(--accent-gradient);border-radius:3px;transition:width .4s}
+.flashcard-container{perspective:1000px;width:100%;max-width:480px;height:280px;cursor:pointer}
+.flashcard-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.flashcard-inner.flipped{transform:rotateY(180deg)}
+.flashcard-front,.flashcard-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;border:2px solid var(--border-color);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.75rem;text-align:center}
+.flashcard-front{background:var(--bg-card)}.flashcard-back{transform:rotateY(180deg);background:var(--accent-light);border-color:var(--accent-primary)}
+.flashcard-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-tertiary);margin-bottom:.75rem;font-weight:600}
+.flashcard-text{font-size:1.15rem;font-weight:600;line-height:1.5;word-break:break-word}
+.flashcard-hint{margin-top:auto;font-size:.72rem;color:var(--text-tertiary)}
+.rating-buttons{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;max-width:480px;width:100%}
+.rating-btn{flex:1;min-width:75px;padding:.55rem .4rem;border-radius:9px;border:2px solid var(--border-color);background:var(--bg-card);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;text-align:center}
+.rating-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.rating-btn.again{border-color:#EF4444;color:#EF4444}.rating-btn.hard{border-color:#F59E0B;color:#F59E0B}
+.rating-btn.good{border-color:#10B981;color:#10B981}.rating-btn.easy{border-color:#3B82F6;color:#3B82F6}
+.form-group{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.75rem}
+.form-group label{font-size:.82rem;font-weight:600;color:var(--text-secondary)}
+.form-row{display:flex;gap:.65rem}.form-actions{display:flex;gap:.45rem;justify-content:flex-end;margin-top:.4rem}
+
+/* ============================================
+   QUIZ
+   ============================================ */
+.quiz-setup{max-width:580px;margin:0 auto;width:100%}
+.quiz-setup h2{text-align:center;margin-bottom:1.25rem}
+.quiz-source-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.65rem;margin-bottom:.75rem}
+.quiz-source-card{padding:.85rem;border-radius:11px;background:var(--bg-card);border:2px solid var(--border-color);cursor:pointer;transition:all .2s;text-align:center}
+.quiz-source-card:hover,.quiz-source-card.selected{border-color:var(--accent-primary);background:var(--accent-light)}
+.quiz-source-card .source-icon{font-size:1.3rem;margin-bottom:.25rem}
+.quiz-source-card .source-name{font-weight:600;font-size:.85rem}
+.quiz-source-card .source-count{font-size:.72rem;color:var(--text-tertiary)}
+.quiz-active{max-width:650px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:1.25rem}
+.quiz-progress-bar{display:flex;align-items:center;gap:.85rem}
+.quiz-progress-track{flex:1;height:7px;background:var(--bg-tertiary);border-radius:4px;overflow:hidden}
+.quiz-progress-fill{height:100%;background:var(--accent-gradient);border-radius:4px;transition:width .4s}
+.quiz-progress-label{font-size:.82rem;font-weight:600;color:var(--text-secondary)}
+.quiz-question-card{padding:1.75rem;border-radius:18px;background:var(--bg-card);border:1px solid var(--border-color);box-shadow:var(--shadow-md);animation:fadeSlideUp .3s}
+.quiz-question-number{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent-primary);margin-bottom:.6rem}
+.quiz-question-text{font-size:1.1rem;font-weight:600;line-height:1.5;margin-bottom:1.25rem}
+.quiz-answer-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{padding:.85rem 1rem;border-radius:11px;background:var(--bg-tertiary);border:2px solid transparent;cursor:pointer;font-size:.92rem;text-align:left;transition:all .2s;display:flex;align-items:center;gap:.65rem;font-weight:500}
+.quiz-option:hover:not(.disabled){border-color:var(--accent-primary);background:var(--accent-light);transform:translateX(3px)}
+.option-letter{width:26px;height:26px;border-radius:7px;background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0}
+.quiz-option.correct{border-color:var(--color-success);background:var(--color-success-bg);animation:bounce .4s}
+.quiz-option.correct .option-letter{background:var(--color-success);color:#fff}
+.quiz-option.incorrect{border-color:var(--color-error);background:var(--color-error-bg);animation:shake .4s}
+.quiz-option.incorrect .option-letter{background:var(--color-error);color:#fff}
+.quiz-option.disabled{cursor:default;opacity:.7}
+.quiz-explanation{margin-top:.85rem;padding:.85rem;border-radius:11px;background:var(--color-info-bg);font-size:.88rem;animation:fadeSlideUp .3s;border-left:3px solid var(--color-info)}
+.quiz-results{max-width:550px;margin:0 auto;text-align:center}
+.results-card{padding:2.25rem;border-radius:18px;background:var(--bg-card);border:1px solid var(--border-color);box-shadow:var(--shadow-lg);animation:scaleIn .4s}
+.results-emoji{font-size:3.5rem;margin-bottom:.75rem;animation:bounce 1s ease infinite}
+.results-score{font-family:'Outfit',sans-serif;font-size:3.5rem;font-weight:800;background:var(--accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.results-grade{font-size:1.2rem;font-weight:700;margin:.4rem 0;color:var(--text-primary)}
+.results-detail{color:var(--text-secondary);margin-bottom:1.25rem}
+.results-actions{display:flex;gap:.65rem;justify-content:center}
+.ai-generate-section{padding:1.1rem;border-radius:12px;background:var(--accent-light);border:1px solid var(--border-color);margin-top:.85rem}
+.ai-form-row{display:flex;gap:.65rem;align-items:flex-end;margin-top:.5rem}
+.ai-form-row .form-group{flex:1}
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:1000;overflow:hidden}
+.confetti-piece{position:absolute;width:10px;height:10px;border-radius:2px;animation:confetti-fall 3s ease-out forwards}
+.history-list{display:flex;flex-direction:column;gap:.4rem;margin-top:.75rem}
+.history-item{padding:.75rem .85rem;border-radius:11px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between}
+
+/* ============================================
+   TIMER
+   ============================================ */
+.timer-page{display:flex;flex-direction:column;align-items:center;gap:1.75rem;max-width:550px;margin:0 auto}
+.timer-tabs{display:flex;gap:.4rem;background:var(--bg-tertiary);padding:.3rem;border-radius:11px}
+.timer-tab{padding:.45rem 1.1rem;border-radius:9px;background:transparent;border:none;font-weight:600;font-size:.82rem;color:var(--text-secondary);cursor:pointer;transition:all .2s}
+.timer-tab.active{background:var(--bg-card);color:var(--text-primary);box-shadow:var(--shadow-sm)}
+.timer-tab.work.active{color:var(--timer-work)}.timer-tab.break.active{color:var(--timer-break)}.timer-tab.long-break.active{color:var(--timer-long-break)}
+.timer-display{position:relative;display:flex;align-items:center;justify-content:center}
+.timer-ring{transform:rotate(-90deg)}.timer-ring-bg{fill:none;stroke:var(--bg-tertiary)}.timer-ring-fill{fill:none;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.timer-ring-fill.work{stroke:var(--timer-work)}.timer-ring-fill.break{stroke:var(--timer-break)}.timer-ring-fill.long-break{stroke:var(--timer-long-break)}
+.timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.timer-time{font-family:'Outfit',sans-serif;font-size:3.5rem;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--text-primary)}
+.timer-phase{font-size:.85rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.1em;margin-top:.3rem}
+.timer-controls{display:flex;gap:.85rem;align-items:center}
+.timer-main-btn{width:64px;height:64px;border-radius:50%;border:none;font-size:1.4rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;box-shadow:var(--shadow-md)}
+.timer-main-btn.start{background:var(--accent-gradient);color:#fff}
+.timer-main-btn.start:hover{transform:scale(1.05);box-shadow:var(--shadow-glow)}
+.timer-main-btn.pause{background:var(--color-warning);color:#fff}
+.timer-secondary-btn{width:42px;height:42px;border-radius:50%;border:2px solid var(--border-color);background:var(--bg-card);font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.timer-secondary-btn:hover{border-color:var(--accent-primary);color:var(--accent-primary)}
+.session-dots{display:flex;align-items:center;gap:.6rem;padding:.65rem 1rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:11px}
+.session-dot{width:11px;height:11px;border-radius:50%;background:var(--bg-tertiary)}
+.session-dot.completed{background:var(--accent-primary)}.session-dot.current{background:var(--accent-primary);animation:pulse 1.5s ease infinite}
+.timer-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;width:100%}
+.timer-stat{padding:.85rem;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-color);text-align:center}
+
+/* ============================================
+   NOTES
+   ============================================ */
+.notes-page{display:flex;gap:1.25rem;height:calc(100vh - 130px)}
+.notes-sidebar{width:260px;flex-shrink:0;display:flex;flex-direction:column;gap:.6rem}
+.notes-sidebar-header{display:flex;align-items:center;justify-content:space-between}
+.notes-search{position:relative}.notes-search input{width:100%;padding:.5rem .65rem .5rem 1.8rem;border-radius:9px;font-size:.82rem}
+.notes-search .search-icon{position:absolute;left:.55rem;top:50%;transform:translateY(-50%);color:var(--text-tertiary);font-size:.85rem}
+.notes-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.3rem}
+.note-list-item{padding:.65rem .75rem;border-radius:9px;cursor:pointer;transition:all .15s;border:1px solid transparent;background:none;text-align:left;width:100%;color:inherit}
+.note-list-item:hover{background:var(--bg-tertiary)}.note-list-item.active{background:var(--accent-light);border-color:var(--accent-primary)}
+.note-title{font-weight:600;font-size:.85rem;margin-bottom:.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-preview{font-size:.72rem;color:var(--text-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-date{font-size:.68rem;color:var(--text-tertiary);margin-top:.15rem}
+.notes-editor{flex:1;display:flex;flex-direction:column;background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;overflow:hidden}
+.notes-editor-header{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.1rem;border-bottom:1px solid var(--border-color);gap:.65rem}
+.notes-editor-header input{flex:1;border:none;background:transparent;font-size:1.1rem;font-weight:700;font-family:'Outfit',sans-serif;padding:.2rem}
+.notes-editor-header input:focus{box-shadow:none;border:none}
+.notes-textarea{flex:1;border:none;background:transparent;padding:1.1rem;font-size:.92rem;line-height:1.7;resize:none;font-family:'Inter',sans-serif;color:var(--text-primary)}
+.notes-textarea:focus{outline:none;box-shadow:none;border:none}
+.notes-empty{flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px}
+.notes-footer{padding:.4rem 1.1rem;border-top:1px solid var(--border-color);display:flex;justify-content:space-between;font-size:.72rem;color:var(--text-tertiary)}
+
+/* ============================================
+   AI CHAT
+   ============================================ */
+.chat-page{display:flex;flex-direction:column;height:calc(100vh - 130px);max-width:750px;margin:0 auto;width:100%}
+.chat-messages{flex:1;overflow-y:auto;padding:1.25rem 0;display:flex;flex-direction:column;gap:.85rem}
+.chat-message{display:flex;gap:.65rem;animation:fadeSlideUp .3s;max-width:82%}
+.chat-message.user{align-self:flex-end;flex-direction:row-reverse}
+.chat-message.assistant{align-self:flex-start}
+.chat-avatar{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.chat-message.user .chat-avatar{background:var(--accent-gradient)}
+.chat-message.assistant .chat-avatar{background:var(--bg-tertiary)}
+.chat-bubble{padding:.75rem 1rem;border-radius:14px;font-size:.9rem;line-height:1.6}
+.chat-message.user .chat-bubble{background:var(--accent-primary);color:#fff;border-bottom-right-radius:4px}
+.chat-message.assistant .chat-bubble{background:var(--bg-card);border:1px solid var(--border-color);border-bottom-left-radius:4px;color:var(--text-primary)}
+.chat-bubble p{margin:.25rem 0}.chat-bubble code{background:var(--bg-tertiary);padding:.1rem .35rem;border-radius:4px;font-size:.83em;font-family:'Consolas',monospace}
+.chat-bubble pre{background:var(--bg-secondary);padding:.75rem .85rem;border-radius:9px;overflow-x:auto;margin:.4rem 0}
+.chat-bubble pre code{background:none;padding:0}
+.typing-indicator{display:flex;gap:.25rem;padding:.75rem 1rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;border-bottom-left-radius:4px;width:fit-content}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--text-tertiary);animation:typing 1.4s ease-in-out infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
+.chat-input-area{padding:.85rem 0 0;border-top:1px solid var(--border-color)}
+.chat-quick-actions{display:flex;gap:.35rem;margin-bottom:.65rem;flex-wrap:wrap}
+.quick-action-btn{padding:.3rem .65rem;border-radius:18px;background:var(--bg-tertiary);border:1px solid var(--border-color);font-size:.75rem;font-weight:500;color:var(--text-secondary);cursor:pointer;transition:all .2s;white-space:nowrap}
+.quick-action-btn:hover{background:var(--accent-light);color:var(--accent-primary);border-color:var(--accent-primary)}
+.chat-input-row{display:flex;gap:.4rem}
+.chat-input{flex:1;padding:.65rem .85rem;border-radius:12px;border:2px solid var(--border-color);background:var(--bg-input);font-size:.9rem}
+.chat-input:focus{border-color:var(--accent-primary)}
+.chat-send-btn{width:44px;height:44px;border-radius:12px;background:var(--accent-gradient);color:#fff;border:none;font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+.chat-send-btn:hover{transform:scale(1.05);box-shadow:var(--shadow-glow)}
+.chat-send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.chat-welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.65rem}
+.chat-welcome .welcome-icon{font-size:3rem;animation:bounce 2s ease infinite}
+.chat-error{padding:.65rem .85rem;border-radius:11px;background:var(--color-error-bg);color:var(--color-error);font-size:.82rem;border-left:3px solid var(--color-error);animation:fadeSlideUp .3s}
+
+/* ============================================
+   SETTINGS
+   ============================================ */
+.settings-page{max-width:650px;margin:0 auto;display:flex;flex-direction:column;gap:1.25rem}
+.settings-toast{position:fixed;top:75px;right:1.75rem;padding:.6rem 1.1rem;background:var(--color-success);color:#fff;border-radius:9px;font-size:.82rem;font-weight:600;box-shadow:var(--shadow-md);z-index:200;animation:fadeSlideDown .3s}
+.settings-section{display:flex;flex-direction:column;gap:.6rem}
+.settings-section-header{display:flex;align-items:flex-start;gap:.65rem}
+.settings-section-header .section-icon{font-size:1.2rem;color:var(--accent-primary);margin-top:.1rem;flex-shrink:0}
+.settings-section-header h3{font-size:1rem;margin-bottom:.05rem}
+.settings-section-header p{font-size:.78rem;color:var(--text-tertiary)}
+.settings-card{padding:1.1rem;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-color)}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.85rem}
+.data-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+.toggle-label{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500;font-size:.9rem;position:relative}
+.toggle-input{position:absolute;opacity:0;width:0;height:0}
+.toggle-slider{width:44px;height:24px;background:var(--bg-tertiary);border-radius:12px;position:relative;transition:background .3s;flex-shrink:0}
+.toggle-slider::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .3s cubic-bezier(.68,-.55,.27,1.55);box-shadow:var(--shadow-sm)}
+.toggle-input:checked+.toggle-slider{background:var(--accent-primary)}
+.toggle-input:checked+.toggle-slider::after{transform:translateX(20px)}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeSlideDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes flicker{0%{transform:scale(1) rotate(-3deg)}100%{transform:scale(1.15) rotate(3deg)}}
+@keyframes typing{0%,60%,100%{opacity:.3}30%{opacity:1}}
+@keyframes confetti-fall{0%{transform:translateY(-100vh) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:768px){
+  .sidebar{width:100%;height:auto;position:fixed;bottom:0;top:auto;border-right:none;border-top:1px solid var(--border-color);flex-direction:row;z-index:200}
+  .sidebar-brand,.section-label,.sidebar-footer{display:none}
+  .sidebar-nav{flex-direction:row;padding:.4rem;gap:0;justify-content:space-around;width:100%;overflow-x:auto}
+  .nav-item{flex-direction:column;gap:.1rem;padding:.4rem;font-size:.6rem;border-radius:7px;min-width:0}
+  .nav-item.active::before{display:none}.nav-icon{font-size:1rem}
+  .nav-label{font-size:.55rem!important;opacity:1!important}
+  .main-content,.main-content.collapsed{margin-left:0}
+  .page-content{padding:.85rem;padding-bottom:75px}
+  .header{padding:.6rem .85rem}.header h1{font-size:1.05rem}
+  .notes-page{flex-direction:column;height:auto}.notes-sidebar{width:100%;max-height:220px}
+  .notes-editor{min-height:350px}
+  .chat-page{height:calc(100vh - 170px)}.chat-message{max-width:93%}
+  .timer-time{font-size:2.8rem}.timer-stats{grid-template-columns:1fr}
+  .dashboard-welcome{flex-direction:column;text-align:center;padding:1.25rem}
+  .progress-card{flex-direction:column;text-align:center}
+  .ai-form-row{flex-direction:column}
+}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- React + ReactDOM + React Router from CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel" data-type="module">
+const { useState, useEffect, useRef, useCallback, createContext, useContext, useReducer } = React;
+
+// ============================================
+// UTILITIES
+// ============================================
+const PREFIX = 'study-ai-';
+const saveData = (k,v) => { try { localStorage.setItem(PREFIX+k, JSON.stringify(v)); } catch(e){} };
+const loadData = (k,d=null) => { try { const i=localStorage.getItem(PREFIX+k); return i?JSON.parse(i):d; } catch(e){ return d; } };
+const exportAllData = () => { const d={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(PREFIX))d[k.replace(PREFIX,'')]=loadData(k.replace(PREFIX,''))} return d; };
+const clearAllData = () => { const keys=[]; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(PREFIX))keys.push(k)} keys.forEach(k=>localStorage.removeItem(k)) };
+
+// SM-2 Spaced Repetition
+function calcNextReview(quality, reps, ef, interval) {
+  let ni, nr, ne;
+  if (quality >= 3) { ni = reps===0?1:reps===1?6:Math.round(interval*ef); nr=reps+1; }
+  else { ni=1; nr=0; }
+  ne = ef + (0.1-(5-quality)*(0.08+(5-quality)*0.02));
+  if(ne<1.3)ne=1.3;
+  const next = new Date(); next.setDate(next.getDate()+ni);
+  return { interval:ni, repetitions:nr, easeFactor:+ne.toFixed(2), nextReview:next.toISOString() };
+}
+const isDue = c => !c.nextReview || new Date(c.nextReview)<=new Date();
+const getDueCards = cards => cards.filter(isDue);
+const makeCard = (front,back,deckId) => ({id:crypto.randomUUID(),front,back,deckId,repetitions:0,easeFactor:2.5,interval:0,nextReview:new Date().toISOString(),createdAt:new Date().toISOString(),lastReviewed:null});
+
+// OpenAI helper
+async function sendAI(messages, apiKey, opts={}) {
+  if(!apiKey) throw new Error('Set your OpenAI API key in Settings.');
+  const sys = {role:'system',content:'You are a friendly AI study assistant. Help students understand concepts clearly. Use simple language, provide examples. Use markdown formatting.'};
+  const r = await fetch('https://api.openai.com/v1/chat/completions',{
+    method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+    body:JSON.stringify({model:opts.model||'gpt-3.5-turbo',messages:[sys,...messages],temperature:opts.temperature||0.7,max_tokens:opts.maxTokens||1024})
+  });
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||'API error: '+r.status)}
+  const d=await r.json(); return d.choices[0].message.content;
+}
+async function genQuiz(topic,count,apiKey){
+  const r=await sendAI([{role:'user',content:`Generate ${count} MCQ about "${topic}". Return JSON array: [{"question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."}]. Only JSON.`}],apiKey,{temperature:0.8});
+  const m=r.match(/\[[\s\S]*\]/); return JSON.parse(m?m[0]:r);
+}
+
+// ============================================
+// CONTEXTS
+// ============================================
+const ThemeCtx = createContext();
+function ThemeProvider({children}){
+  const [theme,setTheme]=useState(()=>loadData('theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+  useEffect(()=>{document.documentElement.setAttribute('data-theme',theme);saveData('theme',theme)},[theme]);
+  const toggle=()=>setTheme(p=>p==='light'?'dark':'light');
+  return React.createElement(ThemeCtx.Provider,{value:{theme,toggle}},children);
+}
+const useTheme=()=>useContext(ThemeCtx);
+
+const StudyCtx = createContext();
+const initState={decks:[],notes:[],quizHistory:[],sessions:[],subjects:[{id:'general',name:'General',color:'#F59E0B',icon:'📚'}],streak:{current:0,best:0,lastStudyDate:null},settings:{apiKey:'',pomodoroWork:25,pomodoroBreak:5,pomodoroLongBreak:15,pomodoroSessions:4,dailyGoalMinutes:60,soundEnabled:true}};
+function reducer(s,a){
+  switch(a.type){
+    case 'ADD_DECK':return{...s,decks:[...s.decks,a.payload]};
+    case 'DELETE_DECK':return{...s,decks:s.decks.filter(d=>d.id!==a.payload)};
+    case 'ADD_CARD':{const{deckId,card}=a.payload;return{...s,decks:s.decks.map(d=>d.id===deckId?{...d,cards:[...(d.cards||[]),card]}:d)}}
+    case 'UPDATE_CARD':{const{deckId,card}=a.payload;return{...s,decks:s.decks.map(d=>d.id===deckId?{...d,cards:d.cards.map(c=>c.id===card.id?{...c,...card}:c)}:d)}}
+    case 'DELETE_CARD':{const{deckId,cardId}=a.payload;return{...s,decks:s.decks.map(d=>d.id===deckId?{...d,cards:d.cards.filter(c=>c.id!==cardId)}:d)}}
+    case 'ADD_NOTE':return{...s,notes:[...s.notes,a.payload]};
+    case 'UPDATE_NOTE':return{...s,notes:s.notes.map(n=>n.id===a.payload.id?{...n,...a.payload}:n)};
+    case 'DELETE_NOTE':return{...s,notes:s.notes.filter(n=>n.id!==a.payload)};
+    case 'ADD_QUIZ':return{...s,quizHistory:[...s.quizHistory,a.payload]};
+    case 'ADD_SESSION':return{...s,sessions:[...s.sessions,a.payload]};
+    case 'UPDATE_STREAK':return{...s,streak:{...s.streak,...a.payload}};
+    case 'UPDATE_SETTINGS':return{...s,settings:{...s.settings,...a.payload}};
+    case 'LOAD':return{...initState,...a.payload};
+    case 'RESET':return initState;
+    default:return s;
+  }
+}
+function StudyProvider({children}){
+  const [state,dispatch]=useReducer(reducer,initState,()=>{const s=loadData('state');return s?{...initState,...s}:initState});
+  useEffect(()=>{saveData('state',state)},[state]);
+  const recordActivity=()=>{
+    const today=new Date().toDateString();const last=state.streak.lastStudyDate;
+    if(last!==today){const y=new Date();y.setDate(y.getDate()-1);const cons=last===y.toDateString();const nc=cons?state.streak.current+1:1;
+    dispatch({type:'UPDATE_STREAK',payload:{current:nc,best:Math.max(nc,state.streak.best),lastStudyDate:today}})}
+  };
+  const totalCards=state.decks.reduce((s,d)=>s+(d.cards?.length||0),0);
+  const todayMins=state.sessions.filter(s=>new Date(s.date).toDateString()===new Date().toDateString()).reduce((s,x)=>s+(x.duration||0),0);
+  const avgScore=state.quizHistory.length?Math.round(state.quizHistory.reduce((s,q)=>s+q.score,0)/state.quizHistory.length):0;
+  return React.createElement(StudyCtx.Provider,{value:{state,dispatch,recordActivity,totalCards,todayMins,avgScore}},children);
+}
+const useStudy=()=>useContext(StudyCtx);
+
+// ============================================
+// NAV ITEMS
+// ============================================
+const NAV=[
+  {id:'dashboard',icon:'🏠',label:'Dashboard',section:'main'},
+  {id:'flashcards',icon:'📇',label:'Flashcards',section:'study'},
+  {id:'quiz',icon:'🧠',label:'Quiz',section:'study'},
+  {id:'timer',icon:'⏱️',label:'Timer',section:'study'},
+  {id:'notes',icon:'📝',label:'Notes',section:'tools'},
+  {id:'chat',icon:'💬',label:'AI Chat',section:'tools'},
+  {id:'settings',icon:'⚙️',label:'Settings',section:'other'},
+];
+const SECTIONS={main:null,study:'Study Tools',tools:'AI Tools',other:'Preferences'};
+const TITLES={dashboard:{t:'Dashboard',s:'Your study overview'},flashcards:{t:'Flashcards',s:'Review & learn'},quiz:{t:'Quiz',s:'Test your knowledge'},timer:{t:'Timer',s:'Focus time'},notes:{t:'Notes',s:'Your study notes'},chat:{t:'AI Chat',s:'Ask anything'},settings:{t:'Settings',s:'Preferences'}};
+
+// ============================================
+// COMPONENTS
+// ============================================
+function ThemeToggle(){
+  const{theme,toggle}=useTheme();
+  return React.createElement('button',{className:'theme-toggle',onClick:toggle,'aria-label':'Toggle theme'},
+    React.createElement('div',{className:'toggle-thumb'},theme==='light'?'☀️':'🌙'));
+}
+
+function Sidebar({page,setPage,collapsed,onToggle}){
+  let lastSec='';
+  return React.createElement('nav',{className:'sidebar'+(collapsed?' collapsed':'')},
+    React.createElement('div',{className:'sidebar-brand'},React.createElement('div',{className:'brand-icon'},'🎓'),React.createElement('span',{className:'brand-text'},'StudyAI')),
+    React.createElement('div',{className:'sidebar-nav'},NAV.map(n=>{
+      const showSec=n.section!==lastSec&&SECTIONS[n.section];lastSec=n.section;
+      return React.createElement(React.Fragment,{key:n.id},
+        showSec&&React.createElement('div',{className:'section-label'},SECTIONS[n.section]),
+        React.createElement('button',{className:'nav-item'+(page===n.id?' active':''),onClick:()=>setPage(n.id)},
+          React.createElement('span',{className:'nav-icon'},n.icon),React.createElement('span',{className:'nav-label'},n.label)));
+    })),
+    React.createElement('div',{className:'sidebar-footer'},React.createElement('button',{className:'sidebar-toggle',onClick:onToggle},collapsed?'→':'←')));
+}
+
+function Header({page}){
+  const{state}=useStudy(); const info=TITLES[page]||{t:'StudyAI',s:''};
+  return React.createElement('header',{className:'header'},
+    React.createElement('div',{className:'header-left'},React.createElement('div',null,React.createElement('h1',null,info.t),React.createElement('span',{className:'header-subtitle'},info.s))),
+    React.createElement('div',{className:'header-right'},
+      state.streak.current>0&&React.createElement('div',{className:'streak-badge'},React.createElement('span',{className:'flame'},'🔥'),state.streak.current+' day'+(state.streak.current!==1?'s':'')),
+      React.createElement(ThemeToggle)));
+}
+
+// ============================================
+// DASHBOARD
+// ============================================
+function Dashboard({setPage}){
+  const{state,totalCards,todayMins,avgScore}=useStudy();
+  const h=new Date().getHours();
+  const greet=h<12?{t:'Good Morning',e:'🌅'}:h<17?{t:'Good Afternoon',e:'☀️'}:h<21?{t:'Good Evening',e:'🌆'}:{t:'Night Owl Mode',e:'🦉'};
+  const goal=state.settings.dailyGoalMinutes||60;const pct=Math.min((todayMins/goal)*100,100);
+  const sz=110,sw=9,r=(sz-sw)/2,c=r*2*Math.PI,off=c-(pct/100)*c;
+  return React.createElement('div',{className:'page-content'},
+    React.createElement('div',{className:'dashboard-welcome'},React.createElement('div',{className:'welcome-text'},React.createElement('h2',null,greet.t+'!'),React.createElement('p',null,'Ready to learn something new? Your study assistant is here to help.')),React.createElement('div',{className:'welcome-emoji'},greet.e)),
+    React.createElement('div',{className:'stat-grid'},
+      [{v:totalCards,l:'Flashcards',c:'cards',i:'📇'},{v:avgScore+'%',l:'Avg. Quiz Score',c:'quiz',i:'🧠'},{v:todayMins+'m',l:'Study Time Today',c:'time',i:'⏱️'},{v:state.streak.current,l:'Day Streak',c:'streak',i:'🔥'}].map((s,i)=>
+        React.createElement('div',{key:i,className:'stat-item'},React.createElement('div',{className:'stat-icon '+s.c},s.i),React.createElement('div',null,React.createElement('div',{className:'stat-value'},s.v),React.createElement('div',{className:'stat-label'},s.l))))),
+    React.createElement('div',{className:'progress-card'},
+      React.createElement('div',{className:'progress-ring-container',style:{width:sz,height:sz}},
+        React.createElement('svg',{className:'progress-ring',width:sz,height:sz},
+          React.createElement('defs',null,React.createElement('linearGradient',{id:'pg',x1:'0%',y1:'0%',x2:'100%',y2:'100%'},React.createElement('stop',{offset:'0%',stopColor:'#F59E0B'}),React.createElement('stop',{offset:'100%',stopColor:'#EF4444'}))),
+          React.createElement('circle',{className:'progress-ring-bg',cx:sz/2,cy:sz/2,r:r,strokeWidth:sw}),
+          React.createElement('circle',{className:'progress-ring-fill',cx:sz/2,cy:sz/2,r:r,strokeWidth:sw,stroke:'url(#pg)',strokeDasharray:c,strokeDashoffset:off})),
+        React.createElement('div',{className:'progress-ring-text'},React.createElement('span',{className:'pct'},Math.round(pct)+'%'),React.createElement('span',{className:'lbl'},'today'))),
+      React.createElement('div',null,React.createElement('h3',null,'Daily Study Goal'),React.createElement('p',{style:{color:'var(--text-secondary)',fontSize:'.88rem',margin:'.4rem 0'}},`${todayMins} of ${goal} min completed`),React.createElement('span',{className:'badge badge-info'},pct>=100?'🎉 Goal reached!':(goal-todayMins)+' min remaining'))),
+    React.createElement('div',null,React.createElement('h3',{style:{marginBottom:'.65rem'}},'Quick Actions'),
+      React.createElement('div',{className:'actions-grid'},
+        [{i:'📇',t:'Review Flashcards',d:'Spaced repetition',p:'flashcards'},{i:'🧠',t:'Take a Quiz',d:'Test knowledge',p:'quiz'},{i:'⏱️',t:'Start Timer',d:'Pomodoro focus',p:'timer'},{i:'💬',t:'Ask AI',d:'Get explanations',p:'chat'}].map((a,i)=>
+          React.createElement('div',{key:i,className:'action-card',onClick:()=>setPage(a.p)},React.createElement('div',{className:'action-icon'},a.i),React.createElement('div',null,React.createElement('div',{className:'action-text'},a.t),React.createElement('div',{className:'action-desc'},a.d)))))));
+}
+
+// ============================================
+// FLASHCARDS
+// ============================================
+function Flashcards(){
+  const{state,dispatch,recordActivity}=useStudy();
+  const[view,setView]=useState('decks');const[selDeck,setSelDeck]=useState(null);const[showCreate,setShowCreate]=useState(false);
+  const[showAdd,setShowAdd]=useState(false);const[ci,setCi]=useState(0);const[flipped,setFlipped]=useState(false);
+  const[dn,setDn]=useState('');const[de,setDe]=useState('📚');const[cf,setCf]=useState('');const[cb,setCb]=useState('');
+  const createDeck=e=>{e.preventDefault();if(!dn.trim())return;dispatch({type:'ADD_DECK',payload:{id:crypto.randomUUID(),name:dn,emoji:de,cards:[],createdAt:new Date().toISOString()}});setDn('');setDe('📚');setShowCreate(false)};
+  const addCard=e=>{e.preventDefault();if(!cf.trim()||!cb.trim()||!selDeck)return;dispatch({type:'ADD_CARD',payload:{deckId:selDeck.id,card:makeCard(cf,cb,selDeck.id)}});setCf('');setCb('')};
+  const startStudy=deck=>{const due=getDueCards(deck.cards||[]);if(!due.length){alert('No cards due! 🎉');return}setSelDeck({...deck,studyCards:due});setCi(0);setFlipped(false);setView('study');recordActivity()};
+  const rate=q=>{const card=selDeck.studyCards[ci];const u=calcNextReview(q,card.repetitions,card.easeFactor,card.interval);dispatch({type:'UPDATE_CARD',payload:{deckId:selDeck.id,card:{...card,...u,lastReviewed:new Date().toISOString()}}});if(ci<selDeck.studyCards.length-1){setCi(p=>p+1);setFlipped(false)}else{setView('decks');setSelDeck(null)}};
+
+  if(view==='study'&&selDeck){
+    const card=selDeck.studyCards[ci];const pct=((ci+1)/selDeck.studyCards.length)*100;
+    return React.createElement('div',{className:'page-content'},React.createElement('div',{className:'study-view'},
+      React.createElement('div',{style:{display:'flex',justifyContent:'space-between',width:'100%',maxWidth:550,alignItems:'center'}},React.createElement('button',{className:'btn btn-ghost',onClick:()=>setView('decks')},'← Back'),React.createElement('span',{style:{fontSize:'.82rem',color:'var(--text-secondary)'}},(ci+1)+'/'+selDeck.studyCards.length)),
+      React.createElement('div',{className:'study-progress',style:{maxWidth:550}},React.createElement('div',{className:'study-progress-fill',style:{width:pct+'%'}})),
+      React.createElement('div',{className:'flashcard-container',onClick:()=>setFlipped(!flipped)},React.createElement('div',{className:'flashcard-inner'+(flipped?' flipped':'')},
+        React.createElement('div',{className:'flashcard-front'},React.createElement('div',{className:'flashcard-label'},'Question'),React.createElement('div',{className:'flashcard-text'},card.front),React.createElement('div',{className:'flashcard-hint'},'Click to flip')),
+        React.createElement('div',{className:'flashcard-back'},React.createElement('div',{className:'flashcard-label'},'Answer'),React.createElement('div',{className:'flashcard-text'},card.back)))),
+      flipped&&React.createElement('div',{className:'rating-buttons'},
+        React.createElement('button',{className:'rating-btn again',onClick:()=>rate(1)},'Again'),React.createElement('button',{className:'rating-btn hard',onClick:()=>rate(3)},'Hard'),
+        React.createElement('button',{className:'rating-btn good',onClick:()=>rate(4)},'Good'),React.createElement('button',{className:'rating-btn easy',onClick:()=>rate(5)},'Easy'))));
+  }
+  if(view==='manage'&&selDeck){
+    const deck=state.decks.find(d=>d.id===selDeck.id)||selDeck;const cards=deck.cards||[];
+    return React.createElement('div',{className:'page-content'},
+      React.createElement('div',{className:'flashcards-header'},React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'.65rem'}},React.createElement('button',{className:'btn btn-ghost',onClick:()=>{setView('decks');setSelDeck(null)}},'← Back'),React.createElement('h2',null,deck.emoji+' '+deck.name),React.createElement('span',{className:'badge badge-info'},cards.length+' cards')),React.createElement('button',{className:'btn btn-primary',onClick:()=>setShowAdd(!showAdd)},'+ Add Card')),
+      showAdd&&React.createElement('div',{className:'card',style:{marginBottom:'1rem'}},React.createElement('form',{onSubmit:addCard},React.createElement('div',{className:'form-group'},React.createElement('label',null,'Front (Question)'),React.createElement('input',{value:cf,onChange:e=>setCf(e.target.value),placeholder:'Enter question...',required:true})),React.createElement('div',{className:'form-group'},React.createElement('label',null,'Back (Answer)'),React.createElement('textarea',{value:cb,onChange:e=>setCb(e.target.value),placeholder:'Enter answer...',required:true})),React.createElement('div',{className:'form-actions'},React.createElement('button',{type:'button',className:'btn btn-ghost',onClick:()=>setShowAdd(false)},'Cancel'),React.createElement('button',{type:'submit',className:'btn btn-primary'},'Add Card')))),
+      cards.length===0?React.createElement('div',{className:'empty-state'},React.createElement('div',{className:'empty-icon'},'🃏'),React.createElement('p',null,'No cards yet. Add your first flashcard!')):
+      React.createElement('div',{className:'deck-grid'},cards.map(c=>React.createElement('div',{key:c.id,className:'deck-card'},React.createElement('div',{className:'deck-actions'},React.createElement('button',{className:'deck-action-btn',onClick:()=>dispatch({type:'DELETE_CARD',payload:{deckId:deck.id,cardId:c.id}})},'🗑')),React.createElement('div',{style:{fontWeight:600,marginBottom:'.35rem'}},c.front),React.createElement('div',{style:{fontSize:'.82rem',color:'var(--text-secondary)'}},c.back)))));
+  }
+  return React.createElement('div',{className:'page-content'},
+    React.createElement('div',{className:'flashcards-header'},React.createElement('h2',null,'Your Decks'),React.createElement('button',{className:'btn btn-primary',onClick:()=>setShowCreate(!showCreate)},'+ New Deck')),
+    showCreate&&React.createElement('div',{className:'card',style:{marginBottom:'1rem'}},React.createElement('form',{onSubmit:createDeck},React.createElement('div',{className:'form-row'},React.createElement('div',{className:'form-group',style:{width:70}},React.createElement('label',null,'Icon'),React.createElement('input',{value:de,onChange:e=>setDe(e.target.value),maxLength:2,style:{textAlign:'center',fontSize:'1.3rem',padding:'.35rem'}})),React.createElement('div',{className:'form-group',style:{flex:1}},React.createElement('label',null,'Deck Name'),React.createElement('input',{value:dn,onChange:e=>setDn(e.target.value),placeholder:'e.g. Biology Chapter 5',required:true}))),React.createElement('div',{className:'form-actions'},React.createElement('button',{type:'button',className:'btn btn-ghost',onClick:()=>setShowCreate(false)},'Cancel'),React.createElement('button',{type:'submit',className:'btn btn-primary'},'Create')))),
+    React.createElement('div',{className:'deck-grid'},
+      state.decks.map(d=>{const due=getDueCards(d.cards||[]).length;return React.createElement('div',{key:d.id,className:'deck-card'},React.createElement('div',{className:'deck-actions'},React.createElement('button',{className:'deck-action-btn',onClick:e=>{e.stopPropagation();if(confirm('Delete deck?'))dispatch({type:'DELETE_DECK',payload:d.id})}},'🗑')),React.createElement('div',{className:'deck-icon'},d.emoji||'📚'),React.createElement('div',{className:'deck-name'},d.name),React.createElement('div',{className:'deck-count'},(d.cards||[]).length+' cards'),due>0&&React.createElement('div',{className:'deck-due'},'🔔 '+due+' due'),React.createElement('div',{style:{display:'flex',gap:'.4rem',marginTop:'.6rem'}},React.createElement('button',{className:'btn btn-primary btn-sm',onClick:()=>startStudy(d)},'Study'),React.createElement('button',{className:'btn btn-secondary btn-sm',onClick:()=>{setSelDeck(d);setView('manage')}},'Manage')))}),
+      React.createElement('div',{className:'add-deck-card',onClick:()=>setShowCreate(true)},React.createElement('span',{style:{fontSize:'1.8rem',fontWeight:300}},'+'),React.createElement('span',null,'Create New Deck'))));
+}
+
+// ============================================
+// QUIZ
+// ============================================
+const LETTERS=['A','B','C','D'];
+function getGrade(s){if(s>=90)return{g:'A+',e:'🏆',m:'Outstanding!'};if(s>=80)return{g:'A',e:'🌟',m:'Excellent!'};if(s>=70)return{g:'B',e:'👏',m:'Great job!'};if(s>=60)return{g:'C',e:'💪',m:'Good effort!'};if(s>=50)return{g:'D',e:'📖',m:'Review material.'};return{g:'F',e:'🔄',m:'Practice makes perfect!'}}
+function Confetti(){const cols=['#F59E0B','#EF4444','#8B5CF6','#10B981','#3B82F6','#EC4899'];return React.createElement('div',{className:'confetti-container'},Array.from({length:40},(_,i)=>React.createElement('div',{key:i,className:'confetti-piece',style:{left:Math.random()*100+'%',backgroundColor:cols[i%6],animationDelay:Math.random()*2+'s',width:Math.random()*7+5+'px',height:Math.random()*7+5+'px'}})))}
+function Quiz(){
+  const{state,dispatch,recordActivity}=useStudy();
+  const[view,setView]=useState('setup');const[qs,setQs]=useState([]);const[qi,setQi]=useState(0);const[sel,setSel]=useState(null);const[showExp,setShowExp]=useState(false);const[correct,setCorrect]=useState(0);
+  const[selDeck,setSelDeck]=useState(null);const[aiTopic,setAiTopic]=useState('');const[aiCount,setAiCount]=useState(5);const[loading,setLoading]=useState(false);const[error,setError]=useState('');
+  const startDeck=()=>{if(!selDeck)return;const deck=state.decks.find(d=>d.id===selDeck);if(!deck||!deck.cards||deck.cards.length<2){setError('Need 2+ cards.');return}
+    const sh=[...deck.cards].sort(()=>Math.random()-.5).slice(0,10);
+    const quizQs=sh.map(c=>{const wr=deck.cards.filter(x=>x.id!==c.id).sort(()=>Math.random()-.5).slice(0,3).map(x=>x.back);while(wr.length<3)wr.push('N/A');const opts=[...wr,c.back].sort(()=>Math.random()-.5);return{question:c.front,options:opts,correctIndex:opts.indexOf(c.back),explanation:'Answer: '+c.back}});
+    setQs(quizQs);setQi(0);setSel(null);setShowExp(false);setCorrect(0);setView('active');recordActivity()};
+  const startAI=async()=>{if(!aiTopic.trim())return;if(!state.settings.apiKey){setError('Set API key in Settings.');return}setLoading(true);setError('');try{const q=await genQuiz(aiTopic,aiCount,state.settings.apiKey);setQs(q);setQi(0);setSel(null);setShowExp(false);setCorrect(0);setView('active');recordActivity()}catch(e){setError(e.message)}finally{setLoading(false)}};
+  const answer=i=>{if(sel!==null)return;setSel(i);setShowExp(true);if(i===qs[qi].correctIndex)setCorrect(p=>p+1)};
+  const next=()=>{if(qi<qs.length-1){setQi(p=>p+1);setSel(null);setShowExp(false)}else{const sc=Math.round(((correct+(sel===qs[qi].correctIndex?0:0))/qs.length)*100);dispatch({type:'ADD_QUIZ',payload:{id:crypto.randomUUID(),score:sc,total:qs.length,correct,date:new Date().toISOString(),topic:aiTopic||'Flashcard Quiz'}});setView('results')}};
+  if(view==='results'){const sc=Math.round((correct/qs.length)*100);const{g,e,m}=getGrade(sc);return React.createElement('div',{className:'page-content'},sc>=80&&React.createElement(Confetti),React.createElement('div',{className:'quiz-results'},React.createElement('div',{className:'results-card'},React.createElement('div',{className:'results-emoji'},e),React.createElement('div',{className:'results-score'},sc+'%'),React.createElement('div',{className:'results-grade'},'Grade: '+g),React.createElement('div',{className:'results-detail'},correct+'/'+qs.length+' correct — '+m),React.createElement('div',{className:'results-actions'},React.createElement('button',{className:'btn btn-secondary',onClick:()=>setView('setup')},'New Quiz'),React.createElement('button',{className:'btn btn-primary',onClick:()=>{setQi(0);setSel(null);setShowExp(false);setCorrect(0);setView('active')}},'Retry')))))}
+  if(view==='active'&&qs.length){const q=qs[qi];const pct=((qi+1)/qs.length)*100;return React.createElement('div',{className:'page-content'},React.createElement('div',{className:'quiz-active'},React.createElement('button',{className:'btn btn-ghost btn-sm',onClick:()=>setView('setup')},'← Quit'),React.createElement('div',{className:'quiz-progress-bar'},React.createElement('div',{className:'quiz-progress-track'},React.createElement('div',{className:'quiz-progress-fill',style:{width:pct+'%'}})),React.createElement('span',{className:'quiz-progress-label'},(qi+1)+'/'+qs.length)),React.createElement('div',{className:'quiz-question-card'},React.createElement('div',{className:'quiz-question-number'},'Question '+(qi+1)),React.createElement('div',{className:'quiz-question-text'},q.question),React.createElement('div',{className:'quiz-answer-options'},q.options.map((o,i)=>{let cn='quiz-option';if(sel!==null){cn+=' disabled';if(i===q.correctIndex)cn+=' correct';else if(i===sel)cn+=' incorrect'}return React.createElement('button',{key:i,className:cn,onClick:()=>answer(i)},React.createElement('span',{className:'option-letter'},LETTERS[i]),React.createElement('span',null,o))})),showExp&&q.explanation&&React.createElement('div',{className:'quiz-explanation'},'💡 '+q.explanation),sel!==null&&React.createElement('button',{className:'btn btn-primary btn-lg',onClick:next,style:{width:'100%',marginTop:'.85rem'}},qi<qs.length-1?'Next Question →':'See Results 🎉'))))}
+  return React.createElement('div',{className:'page-content'},React.createElement('div',{className:'quiz-setup'},React.createElement('h2',null,'🧠 Start a Quiz'),error&&React.createElement('div',{className:'quiz-explanation',style:{borderColor:'var(--color-error)',background:'var(--color-error-bg)',marginBottom:'.85rem'}},'⚠️ '+error),
+    React.createElement('div',{className:'card',style:{marginBottom:'.85rem'}},React.createElement('h3',{style:{marginBottom:'.65rem'}},'📇 From Your Flashcards'),state.decks.length===0?React.createElement('p',{style:{color:'var(--text-tertiary)',fontSize:'.88rem'}},'No decks yet.'):React.createElement(React.Fragment,null,React.createElement('div',{className:'quiz-source-grid'},state.decks.map(d=>React.createElement('div',{key:d.id,className:'quiz-source-card'+(selDeck===d.id?' selected':''),onClick:()=>setSelDeck(d.id)},React.createElement('div',{className:'source-icon'},d.emoji||'📚'),React.createElement('div',{className:'source-name'},d.name),React.createElement('div',{className:'source-count'},(d.cards||[]).length+' cards')))),React.createElement('button',{className:'btn btn-primary',onClick:startDeck,disabled:!selDeck,style:{marginTop:'.65rem',width:'100%'}},'Start Quiz from Deck'))),
+    React.createElement('div',{className:'ai-generate-section'},React.createElement('h4',null,'✨ AI-Generated Quiz'),React.createElement('p',{style:{fontSize:'.82rem',color:'var(--text-secondary)'}},'Let AI create questions on any topic!'),React.createElement('div',{className:'ai-form-row'},React.createElement('div',{className:'form-group'},React.createElement('label',null,'Topic'),React.createElement('input',{value:aiTopic,onChange:e=>setAiTopic(e.target.value),placeholder:'e.g. Photosynthesis'})),React.createElement('div',{className:'form-group',style:{width:90}},React.createElement('label',null,'Count'),React.createElement('select',{value:aiCount,onChange:e=>setAiCount(+e.target.value)},[3,5,10].map(n=>React.createElement('option',{key:n,value:n},n))))),React.createElement('button',{className:'btn btn-primary',onClick:startAI,disabled:loading||!aiTopic.trim(),style:{marginTop:'.6rem',width:'100%'}},loading?'✨ Generating...':'✨ Generate & Start')),
+    state.quizHistory.length>0&&React.createElement('div',{style:{marginTop:'1.25rem'}},React.createElement('h3',null,'📊 Quiz History'),React.createElement('div',{className:'history-list'},[...state.quizHistory].reverse().slice(0,5).map(q=>React.createElement('div',{key:q.id,className:'history-item'},React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'.6rem'}},React.createElement('span',{style:{fontFamily:'Outfit',fontWeight:700,fontSize:'1.05rem',color:q.score>=70?'var(--color-success)':q.score>=50?'var(--color-warning)':'var(--color-error)'}},q.score+'%'),React.createElement('span',{className:'badge badge-info'},getGrade(q.score).g),React.createElement('span',{style:{fontSize:'.82rem'}},q.topic)),React.createElement('span',{style:{fontSize:'.78rem',color:'var(--text-tertiary)'}},new Date(q.date).toLocaleDateString())))))));
+}
+
+// ============================================
+// TIMER
+// ============================================
+function Timer(){
+  const{state,dispatch,recordActivity}=useStudy();const s=state.settings;
+  const[phase,setPhase]=useState('work');const[left,setLeft]=useState(s.pomodoroWork*60);const[running,setRunning]=useState(false);
+  const[sessions,setSessions]=useState(0);const[workSec,setWorkSec]=useState(0);const iRef=useRef(null);
+  const total=phase==='work'?s.pomodoroWork*60:phase==='break'?s.pomodoroBreak*60:s.pomodoroLongBreak*60;
+  const playSound=useCallback(()=>{if(!s.soundEnabled)return;try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();const g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=800;g.gain.value=.3;o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.8);o.stop(c.currentTime+.8)}catch(e){}},[s.soundEnabled]);
+  const phaseComplete=()=>{if(phase==='work'){const nc=sessions+1;setSessions(nc);recordActivity();dispatch({type:'ADD_SESSION',payload:{id:crypto.randomUUID(),duration:s.pomodoroWork,date:new Date().toISOString(),type:'pomodoro'}});if(nc%s.pomodoroSessions===0){setPhase('longBreak');setLeft(s.pomodoroLongBreak*60)}else{setPhase('break');setLeft(s.pomodoroBreak*60)}}else{setPhase('work');setLeft(s.pomodoroWork*60)}};
+  useEffect(()=>{if(running){iRef.current=setInterval(()=>{setLeft(p=>{if(p<=1){clearInterval(iRef.current);setRunning(false);playSound();phaseComplete();return 0}if(phase==='work')setWorkSec(w=>w+1);return p-1})},1000)}else clearInterval(iRef.current);return()=>clearInterval(iRef.current)},[running,phase]);
+  const reset=()=>{setRunning(false);clearInterval(iRef.current);setPhase('work');setLeft(s.pomodoroWork*60);setSessions(0);setWorkSec(0)};
+  const switchP=p=>{setRunning(false);clearInterval(iRef.current);setPhase(p);setLeft(p==='work'?s.pomodoroWork*60:p==='break'?s.pomodoroBreak*60:s.pomodoroLongBreak*60)};
+  const fmt=s=>{const m=Math.floor(s/60).toString().padStart(2,'0');const sc=(s%60).toString().padStart(2,'0');return m+':'+sc};
+  const sz=260,sw=11,r=(sz-sw)/2,c=r*2*Math.PI,off=c*(1-left/total);
+  const phaseLabel={work:'Focus',break:'Break',longBreak:'Long Break'};
+  const phaseColor={work:'work',break:'break',longBreak:'long-break'};
+  const todayMins=state.sessions.filter(x=>new Date(x.date).toDateString()===new Date().toDateString()).reduce((s,x)=>s+(x.duration||0),0);
+  return React.createElement('div',{className:'page-content'},React.createElement('div',{className:'timer-page'},
+    React.createElement('div',{className:'timer-tabs'},['work','break','longBreak'].map(p=>React.createElement('button',{key:p,className:'timer-tab '+phaseColor[p]+(phase===p?' active':''),onClick:()=>switchP(p)},phaseLabel[p]))),
+    React.createElement('div',{className:'timer-display'},React.createElement('svg',{className:'timer-ring',width:sz,height:sz},React.createElement('circle',{className:'timer-ring-bg',cx:sz/2,cy:sz/2,r,strokeWidth:sw}),React.createElement('circle',{className:'timer-ring-fill '+phaseColor[phase],cx:sz/2,cy:sz/2,r,strokeWidth:sw,strokeDasharray:c,strokeDashoffset:off})),React.createElement('div',{className:'timer-center'},React.createElement('div',{className:'timer-time'},fmt(left)),React.createElement('div',{className:'timer-phase'},phaseLabel[phase]))),
+    React.createElement('div',{className:'timer-controls'},React.createElement('button',{className:'timer-secondary-btn',onClick:reset,title:'Reset'},'↺'),React.createElement('button',{className:'timer-main-btn '+(running?'pause':'start'),onClick:()=>setRunning(!running)},running?'⏸':'▶'),React.createElement('button',{className:'timer-secondary-btn',onClick:()=>setLeft(0),title:'Skip'},'⏭')),
+    React.createElement('div',{className:'session-dots'},...Array.from({length:s.pomodoroSessions},(_,i)=>React.createElement('div',{key:i,className:'session-dot'+(i<sessions%s.pomodoroSessions?' completed':'')+(i===sessions%s.pomodoroSessions&&running&&phase==='work'?' current':'')})),React.createElement('span',{style:{marginLeft:'.4rem',fontSize:'.82rem',color:'var(--text-secondary)'}},'Session '+(sessions%s.pomodoroSessions+1)+'/'+s.pomodoroSessions)),
+    React.createElement('div',{className:'timer-stats'},[{v:sessions,l:'Sessions'},{v:Math.floor(workSec/60)+'m',l:'This Run'},{v:todayMins+'m',l:'Today'}].map((x,i)=>React.createElement('div',{key:i,className:'timer-stat'},React.createElement('div',{className:'stat-value'},x.v),React.createElement('div',{className:'stat-label'},x.l))))));
+}
+
+// ============================================
+// NOTES
+// ============================================
+function Notes(){
+  const{state,dispatch,recordActivity}=useStudy();
+  const[selNote,setSelNote]=useState(null);const[search,setSearch]=useState('');const[title,setTitle]=useState('');const[content,setContent]=useState('');const saveRef=useRef(null);
+  const filtered=state.notes.filter(n=>n.title.toLowerCase().includes(search.toLowerCase())||n.content.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt));
+  useEffect(()=>{if(selNote){const n=state.notes.find(x=>x.id===selNote);if(n){setTitle(n.title);setContent(n.content)}}},[selNote]);
+  useEffect(()=>{if(!selNote)return;if(saveRef.current)clearTimeout(saveRef.current);saveRef.current=setTimeout(()=>{dispatch({type:'UPDATE_NOTE',payload:{id:selNote,title:title||'Untitled',content,updatedAt:new Date().toISOString()}})},500);return()=>clearTimeout(saveRef.current)},[title,content]);
+  const create=()=>{const n={id:crypto.randomUUID(),title:'Untitled Note',content:'',subject:'general',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};dispatch({type:'ADD_NOTE',payload:n});setSelNote(n.id);setTitle(n.title);setContent('');recordActivity()};
+  const del=(id,e)=>{e?.stopPropagation();if(confirm('Delete note?')){dispatch({type:'DELETE_NOTE',payload:id});if(selNote===id){setSelNote(null);setTitle('');setContent('')}}};
+  const exportMd=()=>{if(!selNote)return;const b=new Blob(['# '+title+'\n\n'+content],{type:'text/markdown'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=title.replace(/[^a-z0-9]/gi,'_')+'.md';a.click();URL.revokeObjectURL(u)};
+  const wc=content.trim()?content.trim().split(/\s+/).length:0;
+  return React.createElement('div',{className:'page-content'},React.createElement('div',{className:'notes-page'},
+    React.createElement('div',{className:'notes-sidebar'},React.createElement('div',{className:'notes-sidebar-header'},React.createElement('h3',null,'📝 Notes'),React.createElement('button',{className:'btn btn-primary btn-sm',onClick:create},'+ New')),React.createElement('div',{className:'notes-search'},React.createElement('span',{className:'search-icon'},'🔍'),React.createElement('input',{type:'search',placeholder:'Search...',value:search,onChange:e=>setSearch(e.target.value),style:{paddingLeft:'1.8rem'}})),React.createElement('div',{className:'notes-list'},filtered.length===0?React.createElement('div',{className:'empty-state',style:{padding:'1.25rem 0'}},React.createElement('p',{style:{fontSize:'.82rem'}},'No notes')):filtered.map(n=>React.createElement('button',{key:n.id,className:'note-list-item'+(selNote===n.id?' active':''),onClick:()=>setSelNote(n.id)},React.createElement('div',{className:'note-title'},n.title||'Untitled'),React.createElement('div',{className:'note-preview'},n.content.slice(0,55)||'Empty...'),React.createElement('div',{className:'note-date'},new Date(n.updatedAt).toLocaleDateString()))))),
+    selNote?React.createElement('div',{className:'notes-editor'},React.createElement('div',{className:'notes-editor-header'},React.createElement('input',{value:title,onChange:e=>setTitle(e.target.value),placeholder:'Note title...'}),React.createElement('div',{style:{display:'flex',gap:'.3rem'}},React.createElement('button',{className:'btn btn-ghost btn-sm',onClick:exportMd,title:'Export'},'📥'),React.createElement('button',{className:'btn btn-ghost btn-sm',onClick:e=>del(selNote,e),style:{color:'var(--color-error)'},title:'Delete'},'🗑'))),React.createElement('textarea',{className:'notes-textarea',value:content,onChange:e=>setContent(e.target.value),placeholder:'Start writing... (Markdown supported)'}),React.createElement('div',{className:'notes-footer'},React.createElement('span',null,wc+' words'),React.createElement('span',null,'Auto-saved'))):
+    React.createElement('div',{className:'notes-empty'},React.createElement('div',{className:'empty-state'},React.createElement('div',{className:'empty-icon'},'📝'),React.createElement('p',null,'Select or create a note'),React.createElement('button',{className:'btn btn-primary',onClick:create,style:{marginTop:'.85rem'}},'+ Create Note')))));
+}
+
+// ============================================
+// AI CHAT
+// ============================================
+const QUICK=[{l:'🎯 Explain simply',p:'Explain simply: '},{l:'📝 Give examples',p:'Give 3 examples of: '},{l:'🧠 Quiz me',p:'Create 3 quiz questions about: '},{l:'📊 Compare',p:'Compare and contrast: '},{l:'📋 Summarize',p:'Summarize: '}];
+function AIChat(){
+  const{state}=useStudy();const[msgs,setMsgs]=useState([]);const[input,setInput]=useState('');const[loading,setLoading]=useState(false);const[error,setError]=useState('');const endRef=useRef(null);const inRef=useRef(null);
+  useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth'})},[msgs,loading]);
+  const send=async txt=>{const t=txt||input.trim();if(!t)return;if(!state.settings.apiKey){setError('Set API key in Settings.');return}setError('');const um={role:'user',content:t};const nm=[...msgs,um];setMsgs(nm);setInput('');setLoading(true);try{const r=await sendAI(nm.map(m=>({role:m.role,content:m.content})),state.settings.apiKey);setMsgs(p=>[...p,{role:'assistant',content:r}])}catch(e){setError(e.message)}finally{setLoading(false);inRef.current?.focus()}};
+  const onKey=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+  // Simple markdown rendering
+  const renderMd=text=>{const html=text.replace(/```([\s\S]*?)```/g,'<pre><code>$1</code></pre>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/^### (.+)$/gm,'<h4>$3</h4>').replace(/^## (.+)$/gm,'<h3>$1</h3>').replace(/^# (.+)$/gm,'<h3>$1</h3>').replace(/^- (.+)$/gm,'• $1').replace(/\n/g,'<br>');return{__html:html}};
+  return React.createElement('div',{className:'page-content'},React.createElement('div',{className:'chat-page'},
+    React.createElement('div',{className:'chat-messages'},
+      msgs.length===0&&!loading&&React.createElement('div',{className:'chat-welcome'},React.createElement('div',{className:'welcome-icon'},'🤖'),React.createElement('h2',null,'AI Study Assistant'),React.createElement('p',null,'Ask me anything! I can explain concepts, generate quizzes, and help you study.')),
+      msgs.map((m,i)=>React.createElement('div',{key:i,className:'chat-message '+m.role},React.createElement('div',{className:'chat-avatar'},m.role==='user'?'👤':'🤖'),React.createElement('div',{className:'chat-bubble',dangerouslySetInnerHTML:m.role==='assistant'?renderMd(m.content):undefined},m.role==='user'?m.content:undefined))),
+      loading&&React.createElement('div',{className:'chat-message assistant'},React.createElement('div',{className:'chat-avatar'},'🤖'),React.createElement('div',{className:'typing-indicator'},React.createElement('div',{className:'typing-dot'}),React.createElement('div',{className:'typing-dot'}),React.createElement('div',{className:'typing-dot'}))),
+      error&&React.createElement('div',{className:'chat-error'},'⚠️ '+error),React.createElement('div',{ref:endRef})),
+    msgs.length>0&&React.createElement('div',{style:{display:'flex',justifyContent:'center',padding:'.35rem'}},React.createElement('button',{className:'btn btn-ghost btn-sm',onClick:()=>{setMsgs([]);setError('')}},'🗑 Clear')),
+    React.createElement('div',{className:'chat-input-area'},React.createElement('div',{className:'chat-quick-actions'},QUICK.map((a,i)=>React.createElement('button',{key:i,className:'quick-action-btn',onClick:()=>{setInput(a.p);inRef.current?.focus()}},a.l))),React.createElement('div',{className:'chat-input-row'},React.createElement('input',{ref:inRef,className:'chat-input',value:input,onChange:e=>setInput(e.target.value),onKeyDown:onKey,placeholder:'Ask about any topic...',disabled:loading}),React.createElement('button',{className:'chat-send-btn',onClick:()=>send(),disabled:loading||!input.trim()},'➤')))));
+}
+
+// ============================================
+// SETTINGS
+// ============================================
+function Settings(){
+  const{state,dispatch}=useStudy();const[show,setShow]=useState(false);const[saved,setSaved]=useState(false);
+  const up=(k,v)=>{dispatch({type:'UPDATE_SETTINGS',payload:{[k]:v}});setSaved(true);setTimeout(()=>setSaved(false),2000)};
+  const exp=()=>{const d=exportAllData();const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='study-backup-'+new Date().toISOString().split('T')[0]+'.json';a.click();URL.revokeObjectURL(u)};
+  const imp=()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);Object.entries(d).forEach(([k,v])=>saveData(k,v));dispatch({type:'LOAD',payload:d.state||d});alert('Imported! ✅')}catch{alert('Invalid file.')}};r.readAsText(f)};i.click()};
+  const clr=()=>{if(confirm('⚠️ Delete ALL data? Cannot be undone.')){clearAllData();dispatch({type:'RESET'});alert('Cleared.')}};
+  const S=({icon,title,desc,children})=>React.createElement('section',{className:'settings-section'},React.createElement('div',{className:'settings-section-header'},React.createElement('span',{className:'section-icon'},icon),React.createElement('div',null,React.createElement('h3',null,title),React.createElement('p',null,desc))),React.createElement('div',{className:'settings-card'},children));
+  return React.createElement('div',{className:'page-content'},React.createElement('div',{className:'settings-page'},
+    saved&&React.createElement('div',{className:'settings-toast'},'✅ Saved!'),
+    React.createElement(S,{icon:'🔑',title:'OpenAI API Key',desc:'Required for AI Chat & Quiz'},React.createElement('div',{className:'form-group'},React.createElement('label',null,'API Key'),React.createElement('div',{style:{display:'flex',gap:'.4rem'}},React.createElement('input',{type:show?'text':'password',value:state.settings.apiKey,onChange:e=>up('apiKey',e.target.value),placeholder:'sk-...',style:{flex:1}}),React.createElement('button',{className:'btn btn-secondary btn-sm',onClick:()=>setShow(!show)},show?'🙈':'👁️')),React.createElement('small',{style:{color:'var(--text-tertiary)',marginTop:'.2rem',display:'block'}},'Stored locally only.'))),
+    React.createElement(S,{icon:'⏱️',title:'Pomodoro Timer',desc:'Customize durations'},React.createElement('div',{className:'settings-grid'},[['Focus (min)','pomodoroWork'],['Short Break','pomodoroBreak'],['Long Break','pomodoroLongBreak'],['Sessions','pomodoroSessions']].map(([l,k])=>React.createElement('div',{key:k,className:'form-group'},React.createElement('label',null,l),React.createElement('input',{type:'number',min:1,value:state.settings[k],onChange:e=>up(k,+e.target.value)}))))),
+    React.createElement(S,{icon:'🎯',title:'Daily Goal',desc:'Set target'},React.createElement('div',{className:'form-group'},React.createElement('label',null,'Minutes per day'),React.createElement('input',{type:'number',min:5,max:480,value:state.settings.dailyGoalMinutes,onChange:e=>up('dailyGoalMinutes',+e.target.value),style:{maxWidth:180}}))),
+    React.createElement(S,{icon:'🔊',title:'Sound',desc:'Timer alerts'},React.createElement('label',{className:'toggle-label'},React.createElement('span',null,'Enable sounds'),React.createElement('input',{type:'checkbox',className:'toggle-input',checked:state.settings.soundEnabled,onChange:e=>up('soundEnabled',e.target.checked)}),React.createElement('span',{className:'toggle-slider'}))),
+    React.createElement(S,{icon:'💾',title:'Data',desc:'Backup & restore'},React.createElement('div',{className:'data-actions'},React.createElement('button',{className:'btn btn-secondary',onClick:exp},'📥 Export'),React.createElement('button',{className:'btn btn-secondary',onClick:imp},'📤 Import'),React.createElement('button',{className:'btn btn-danger',onClick:clr},'🗑 Clear All'))),
+    React.createElement(S,{icon:'ℹ️',title:'About',desc:'v1.0'},React.createElement('p',{style:{color:'var(--text-secondary)',fontSize:'.88rem',lineHeight:1.7}},'🎓 ',React.createElement('strong',null,'AI Study Assistant'),' — Flashcards with spaced repetition, quizzes, Pomodoro timer, notes, and AI chat. Data stored locally.'))));
+}
+
+// ============================================
+// APP
+// ============================================
+function App(){
+  const[page,setPage]=useState('dashboard');const[collapsed,setCollapsed]=useState(false);
+  const pages={dashboard:React.createElement(Dashboard,{setPage}),flashcards:React.createElement(Flashcards),quiz:React.createElement(Quiz),timer:React.createElement(Timer),notes:React.createElement(Notes),chat:React.createElement(AIChat),settings:React.createElement(Settings)};
+  return React.createElement(ThemeProvider,null,React.createElement(StudyProvider,null,
+    React.createElement('div',{className:'app-layout'},
+      React.createElement(Sidebar,{page,setPage,collapsed,onToggle:()=>setCollapsed(!collapsed)}),
+      React.createElement('div',{className:'main-content'+(collapsed?' collapsed':'')},
+        React.createElement(Header,{page}),
+        pages[page]||pages.dashboard))));
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(React.createElement(App));
+  </script>
+</body>
+</html>
